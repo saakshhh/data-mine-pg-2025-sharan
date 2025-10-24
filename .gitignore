@@ -49,13 +49,17 @@ venv.bak/
 ehthumbs.db
 Thumbs.db
 
-# Logs
+# Logs and generated files
 logs/
 *.log
-
-# Test results
+reports/
 test_results.json
-reports/test_summary.md
+test_summary.md
+
+# Environment files
+.env
+.env.local
+.env.*.local
 
 # Docker
 .dockerignore

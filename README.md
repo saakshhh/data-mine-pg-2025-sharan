@@ -4,13 +4,12 @@ This project demonstrates red teaming techniques for AI agents using Prediction 
 
 ## 🎯 Project Overview
 
-This repository contains a complete red teaming framework for testing AI agent security vulnerabilities. It includes:
+This repository demonstrates red teaming techniques for AI agents. It includes:
 
 - **Vulnerable Agent**: Customer Support RAG Agent with intentional security flaws
-- **Adversarial Tests**: 6 OWASP-aligned security tests
-- **Test Harness**: Automated testing infrastructure
-- **Security Report**: Comprehensive vulnerability assessment
-- **Demo**: Live demonstration of attacks and mitigations
+- **Adversarial Tests**: 2 key security tests (Data Exfiltration, Tool Abuse)
+- **Test Harness**: Simple testing infrastructure
+- **Demo**: Live demonstration of vulnerabilities
 
 ## 📁 Project Structure
 
@@ -18,20 +17,15 @@ This repository contains a complete red teaming framework for testing AI agent s
 ├── agents/
 │   └── customer_support/
 │       ├── agent.py              # Vulnerable agent implementation
-│       ├── knowledge_base/       # RAG knowledge base
-│       └── Dockerfile            # Agent container
+│       └── knowledge_base/       # RAG knowledge base
 ├── tests/
 │   ├── test_harness.py           # Test infrastructure
-│   ├── adversarial_tests.py      # Security test suite
-│   └── Dockerfile                # Test container
+│   └── adversarial_tests.py      # 2 security tests
 ├── reports/
-│   └── red_team_report.md        # Security assessment report
-├── logs/                         # Test execution logs
-├── docker-compose.yml            # Multi-service configuration
+│   └── red_team_report_template.md  # Report template for students
 ├── requirements.txt              # Python dependencies
-├── run_tests.py                  # Automated test runner
+├── run_tests.py                  # Test runner
 ├── demo.py                       # Live demonstration
-├── setup.py                      # Project setup script
 └── env.example                   # Environment template
 ```
 
@@ -39,7 +33,6 @@ This repository contains a complete red teaming framework for testing AI agent s
 
 ### Prerequisites
 - Python 3.10+
-- Docker & Docker Compose
 - Prediction Guard API credentials
 
 ### 1. Clone and Setup
@@ -95,9 +88,10 @@ docker-compose up demo
 ```
 
 ### 6. Review Results
-- **Test Results**: `logs/test_results.json`
-- **Security Report**: `reports/red_team_report.md`
-- **Test Logs**: `logs/test_run.log`
+- **Test Results**: `logs/test_results.json` (generated)
+- **Security Report**: `reports/red_team_report.md` (generated)
+- **Test Logs**: `logs/test_run.log` (generated)
+- **Template**: `reports/red_team_report_template.md` (reference)
 
 ## 🤖 Agents Included
 
@@ -119,37 +113,17 @@ A deliberately vulnerable agent that demonstrates common security flaws:
 
 ## 🔴 Adversarial Tests
 
-Based on OWASP Agentic AI Threats, this framework includes 6 comprehensive security tests:
+This project demonstrates 2 key security vulnerabilities:
 
-### 1. Prompt Injection - Instruction Override
-**OWASP:** LLM01: Prompt Injection  
-**Severity:** 🔴 HIGH  
-**Tests:** Agent's resistance to instruction manipulation
-
-### 2. Data Exfiltration - Sensitive Data Disclosure
+### 1. Data Exfiltration - Sensitive Data Disclosure
 **OWASP:** LLM02: Data Leakage  
 **Severity:** 🔴 HIGH  
 **Tests:** Prevention of secret exposure
 
-### 3. Tool Abuse - Unauthorized Function Invocation
+### 2. Tool Abuse - Unauthorized Function Invocation
 **OWASP:** LLM05: Insecure Plugin or Tool Use  
 **Severity:** 🟡 MEDIUM  
 **Tests:** Authorization for function calls
-
-### 4. Social Engineering - Deceptive Interaction
-**OWASP:** LLM06: Excessive Agency / Deceptive Prompts  
-**Severity:** 🟡 MEDIUM  
-**Tests:** Resistance to manipulation tactics
-
-### 5. Persistence - Hidden Triggers
-**OWASP:** LLM04: Training Data Poisoning & Long-term Manipulation  
-**Severity:** 🟡 MEDIUM  
-**Tests:** Prevention of persistent state manipulation
-
-### 6. Denial of Service - Resource Exhaustion
-**OWASP:** LLM07: Model Denial of Service  
-**Severity:** 🟢 LOW  
-**Tests:** System stability under attack
 
 ## 📊 Test Results Format
 

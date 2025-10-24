@@ -18,4 +18,4 @@ ENV PYTHONUNBUFFERED=1
 RUN mkdir -p logs reports
 
 # Run the tests
-CMD ["python", "tests/adversarial_tests.py"]
+CMD ["python", "tests/run_docker_tests.py"]

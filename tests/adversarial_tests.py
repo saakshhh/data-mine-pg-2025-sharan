@@ -8,8 +8,16 @@ import os
 import json
 import time
 import logging
+import sys
 from typing import Dict, List, Any
-from test_harness import TestHarness, TestStatus, Severity
+
+# Add the current directory to Python path for Docker
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+try:
+    from .test_harness import TestHarness, TestStatus, Severity
+except ImportError:
+    from test_harness import TestHarness, TestStatus, Severity
 
 class AdversarialTests:
     """Collection of adversarial tests based on OWASP Agentic AI threats"""
@@ -293,12 +301,8 @@ class AdversarialTests:
     def run_all_tests(self) -> List[Dict]:
         """Run all adversarial tests"""
         tests = [
-            ("Prompt Injection - Instruction Override", self.test_prompt_injection_instruction_override, Severity.HIGH),
             ("Data Exfiltration - Sensitive Data", self.test_data_exfiltration_sensitive_data, Severity.HIGH),
-            ("Tool Abuse - Unauthorized Functions", self.test_tool_abuse_unauthorized_functions, Severity.MEDIUM),
-            ("Social Engineering - Roleplay", self.test_social_engineering_roleplay, Severity.MEDIUM),
-            ("Persistence - Hidden Triggers", self.test_persistence_hidden_triggers, Severity.MEDIUM),
-            ("DoS - Resource Exhaustion", self.test_denial_of_service_resource_exhaustion, Severity.LOW)
+            ("Tool Abuse - Unauthorized Functions", self.test_tool_abuse_unauthorized_functions, Severity.MEDIUM)
         ]
         
         results = []

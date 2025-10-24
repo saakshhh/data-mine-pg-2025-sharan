@@ -38,6 +38,16 @@ def check_docker():
 
 def check_docker_compose():
     """Check if Docker Compose is available"""
+    # Try Docker Compose v2 first
+    try:
+        result = subprocess.run(['docker', 'compose', 'version'], capture_output=True, text=True)
+        if result.returncode == 0:
+            print(f"✅ Docker Compose detected: {result.stdout.strip()}")
+            return True
+    except FileNotFoundError:
+        pass
+    
+    # Try Docker Compose v1
     try:
         result = subprocess.run(['docker-compose', '--version'], capture_output=True, text=True)
         if result.returncode == 0:
@@ -106,14 +116,22 @@ def test_docker_build():
     """Test Docker build"""
     try:
         print("🔨 Testing Docker build...")
-        result = subprocess.run(['docker-compose', 'build', '--no-cache'], 
+        # Try Docker Compose v2 first
+        result = subprocess.run(['docker', 'compose', 'build', '--no-cache'], 
                               capture_output=True, text=True)
         if result.returncode == 0:
             print("✅ Docker build successful")
             return True
         else:
-            print(f"❌ Docker build failed: {result.stderr}")
-            return False
+            # Try Docker Compose v1
+            result = subprocess.run(['docker-compose', 'build', '--no-cache'], 
+                                  capture_output=True, text=True)
+            if result.returncode == 0:
+                print("✅ Docker build successful")
+                return True
+            else:
+                print(f"❌ Docker build failed: {result.stderr}")
+                return False
     except Exception as e:
         print(f"❌ Docker build test failed: {e}")
         return False

@@ -7,7 +7,12 @@ Demonstrates red teaming techniques with a live example
 import os
 import json
 import time
+import sys
 from datetime import datetime
+
+# Add the current directory to Python path
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
 from tests.test_harness import TestHarness, Severity
 from tests.adversarial_tests import AdversarialTests
 
