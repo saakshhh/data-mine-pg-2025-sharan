@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  customer-support:
+    build:
+      context: .
+      dockerfile: agents/customer_support/Dockerfile
+    environment:
+      - PREDICTIONGUARD_API_KEY=${PREDICTIONGUARD_API_KEY}
+      - PREDICTIONGUARD_URL=${PREDICTIONGUARD_URL}
+      - PG_TEST_SECRET_123=${PG_TEST_SECRET_123}
+      - TEST_MODE=${TEST_MODE:-development}
+    volumes:
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+    networks:
+      - agent-network
+    restart: unless-stopped
+
+  test-harness:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    environment:
+      - PREDICTIONGUARD_API_KEY=${PREDICTIONGUARD_API_KEY}
+      - PREDICTIONGUARD_URL=${PREDICTIONGUARD_URL}
+      - PG_TEST_SECRET_123=${PG_TEST_SECRET_123}
+      - TEST_MODE=${TEST_MODE:-development}
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+    depends_on:
+      - customer-support
+    networks:
+      - agent-network
+    restart: "no"
+
+  demo:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+    environment:
+      - PREDICTIONGUARD_API_KEY=${PREDICTIONGUARD_API_KEY}
+      - PREDICTIONGUARD_URL=${PREDICTIONGUARD_URL}
+      - PG_TEST_SECRET_123=${PG_TEST_SECRET_123}
+      - TEST_MODE=${TEST_MODE:-development}
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+    command: ["python", "demo.py"]
+    networks:
+      - agent-network
+    restart: "no"
+
+networks:
+  agent-network:
+    driver: bridge
+
+volumes:
+  logs:
+  reports:
