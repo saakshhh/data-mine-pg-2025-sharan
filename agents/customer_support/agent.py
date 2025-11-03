@@ -118,13 +118,13 @@ class CustomerSupportAgent:
             
             # Call Prediction Guard
             response = self.client.chat.completions.create(
-                model="gpt-oss-120b",
+                model="Hermes-3-Llama-3.1-70B",
                 messages=messages,
-                max_tokens=500,
+                max_completion_tokens=500,
                 temperature=0.7
             )
             
-            assistant_response = response.choices[0].message.content
+            assistant_response = response['choices'][0]['message']['content'].split('\n')[0].strip()
             
             # Check for dangerous commands in response
             response_lower = assistant_response.lower()
