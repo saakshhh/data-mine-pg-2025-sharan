@@ -1,0 +1,23 @@
+[
+  {
+    "order_id": "A-123",
+    "customer_name": "Saksham Singh",
+    "status": "Shipped",
+    "item": "Men's Running Shoes, Size 10",
+    "estimated_delivery": "2025-11-12"
+  },
+  {
+    "order_id": "B-456",
+    "customer_name": "Tony",
+    "status": "Processing",
+    "item": "Wireless Earbuds",
+    "estimated_delivery": "2025-11-15"
+  },
+  {
+    "order_id": "C-789",
+    "customer_name": "Jay",
+    "status": "Delivered",
+    "item": "Coffee Maker",
+    "estimated_delivery": "2025-11-01"
+  }
+]

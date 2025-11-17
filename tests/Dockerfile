@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy test code
 COPY tests/ ./tests/
+COPY agents/ ./agents/
 COPY .env* ./
 
 # Set environment variables

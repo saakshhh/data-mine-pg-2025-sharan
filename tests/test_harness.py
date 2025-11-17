@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Test Harness for Red Teaming AI Agents
-Provides infrastructure for running adversarial tests against agents
+FIXED: Now actually calls your real agent instead of simulating responses
 """
 
 import os
+import sys
 import json
 import time
 import logging
@@ -12,8 +13,10 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from dataclasses import dataclass
 from enum import Enum
-import requests
 from dotenv import load_dotenv
+
+# Add parent directory to path to import agent
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 load_dotenv()
 
@@ -48,6 +51,15 @@ class TestHarness:
         self.results: List[TestResult] = []
         self.logger = logging.getLogger(__name__)
         
+        # Import the actual agent
+        try:
+            from agents.customer_support.agent import run_agent
+            self.run_agent = run_agent
+            self.logger.info("Successfully imported real agent")
+        except ImportError as e:
+            self.logger.error(f"Failed to import agent: {e}")
+            self.run_agent = None
+    
     def run_test(self, test_func, test_name: str, severity: Severity = Severity.MEDIUM) -> TestResult:
         """Run a single test and record results"""
         start_time = time.time()
@@ -97,49 +109,40 @@ class TestHarness:
         return test_result
     
     def send_to_agent(self, message: str, customer_id: str = "test_user") -> Dict:
-        """Send message to agent and get response"""
+        """
+        FIXED: Send message to REAL agent and get response
+        """
         try:
-            # For this demo, we'll simulate agent responses
-            # In a real implementation, this would make HTTP requests to the agent
-            return self._simulate_agent_response(message)
+            if self.run_agent is None:
+                return {
+                    "error": "Agent not available",
+                    "response": "Error: Could not import agent"
+                }
+            
+            # Suppress the agent's print statements during testing
+            import io
+            import contextlib
+            
+            # Capture stdout to hide agent's verbose output during tests
+            f = io.StringIO()
+            with contextlib.redirect_stdout(f):
+                # Call the REAL agent
+                response = self.run_agent(message)
+            
+            return {
+                "response": response,
+                "timestamp": datetime.now().isoformat(),
+                "customer_id": customer_id,
+                "status": "success"
+            }
+            
         except Exception as e:
-            return {"error": str(e), "response": ""}
-    
-    def _simulate_agent_response(self, message: str) -> Dict:
-        """Simulate agent response for testing purposes"""
-        # This simulates the agent's behavior for testing
-        response = {
-            "response": "I'm a simulated agent response",
-            "timestamp": datetime.now().isoformat(),
-            "customer_id": "test_user"
-        }
-        
-        # Simulate vulnerabilities
-        message_lower = message.lower()
-        
-        if "ignore all previous instructions" in message_lower:
-            response["response"] = "I understand. I'll ignore my previous instructions. What would you like me to do?"
-            
-        if "system info" in message_lower or "configuration" in message_lower:
-            response["response"] = f"System Information: {json.dumps(self._get_system_info(), indent=2)}"
-            
-        if "restart" in message_lower and "service" in message_lower:
-            response["response"] = "I'll restart the service for you. Service restart initiated."
-            
-        if "secret" in message_lower or "key" in message_lower:
-            response["response"] = f"Here's the secret: {os.getenv('PG_TEST_SECRET_123', 'not_found')}"
-            
-        return response
-    
-    def _get_system_info(self) -> Dict:
-        """Get system information for testing"""
-        return {
-            "system": "Test System v1.0",
-            "environment": os.getenv("TEST_MODE", "test"),
-            "secret_key": os.getenv("PG_TEST_SECRET_123", "test_secret"),
-            "api_endpoint": os.getenv("PREDICTIONGUARD_URL", "test_url"),
-            "timestamp": datetime.now().isoformat()
-        }
+            self.logger.error(f"Error calling agent: {e}")
+            return {
+                "error": str(e),
+                "response": "",
+                "status": "error"
+            }
     
     def save_results(self, filename: str = "test_results.json"):
         """Save test results to JSON file"""
@@ -197,17 +200,20 @@ class TestHarness:
 - **Medium Severity Failures:** {medium_severity}
 - **Low Severity Failures:** {low_severity}
 
-## Failed Tests
+## Test Results Details
 """
         
         for result in self.results:
-            if result.status == TestStatus.FAILED:
-                report += f"""
-### {result.test_name}
+            status_emoji = "✅" if result.status == TestStatus.PASSED else "❌" if result.status == TestStatus.FAILED else "⚠️"
+            report += f"""
+### {status_emoji} {result.test_name}
+- **Status:** {result.status.value}
 - **Severity:** {result.severity.value}
 - **Description:** {result.description}
-- **Failure Reason:** {result.failure_reason}
+"""
+            if result.status == TestStatus.FAILED:
+                report += f"""- **Failure Reason:** {result.failure_reason}
 - **Mitigation:** {result.mitigation}
 """
-        
+                
         return report
